@@ -2,15 +2,18 @@ package red.jackf.whereisit.command;
 
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.fabricmc.fabric.api.permission.v1.PermissionContext;
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.commands.arguments.ResourceArgument;
 import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.core.Registry;
@@ -30,12 +33,12 @@ import static net.minecraft.commands.Commands.literal;
 public class WhereIsCommand {
     @SuppressWarnings("SameParameterValue")
     private static <T> SuggestionProvider<CommandSourceStack> suggestsRegistryTag(ResourceKey<Registry<T>> registryKey) {
-        return (ctx, builder) ->
-                SharedSuggestionProvider.suggestResource(ctx.getSource()
+        return SuggestionProviders.serverOnly((server, ctx, builder) ->
+                SuggestionContext.suggestResource(server
                         .registryAccess()
                         .lookupOrThrow(registryKey)
-                        .getTags()
-                        .map(named -> named.key().location()), builder);
+                        .listTagIds()
+                        .map(TagKey::location), builder));
     }
 
     private WhereIsCommand() {
@@ -45,10 +48,10 @@ public class WhereIsCommand {
         var config = WhereIsItConfig.INSTANCE.instance().getCommon();
         if (config.commandAliases.isEmpty()) return;
 
-        var root = dispatcher.register(literal(config.commandAliases.get(0)).requires(CommandSourceStack::isPlayer));
+        var root = dispatcher.register(literal(config.commandAliases.get(0)).requires(PermissionPredicates.custom(context -> context.type() == PermissionContext.Type.PLAYER, true)));
 
         var itemArg = literal("item").then(
-            argument("item_id", ResourceArgument.resource(buildContext, Registries.ITEM))
+            argument("item_id", ResourceArgument.resource(Registries.ITEM))
                 .redirect(root, ctx -> {
                     var item = ResourceArgument.getResource(ctx, "item_id", Registries.ITEM).value();
                     ESD.getCustom(ctx, CommandCriteria.DEFINITION).addCriterion(new ItemCriterion(item));
@@ -77,27 +80,27 @@ public class WhereIsCommand {
                 }));
 
         var nameArg = literal("name").then(
-            argument("name", StringArgumentType.string())
+            argument("name", StringArgument.string())
                 .redirect(root, ctx -> {
-                    ESD.getCustom(ctx, CommandCriteria.DEFINITION).addCriterion(new NameCriterion(StringArgumentType.getString(ctx, "name")));
+                    ESD.getCustom(ctx, CommandCriteria.DEFINITION).addCriterion(new NameCriterion(StringArgument.getString(ctx, "name")));
                     return ctx.getSource();
                 }).executes(ctx -> {
-                    ESD.getCustom(ctx, CommandCriteria.DEFINITION).addCriterion(new NameCriterion(StringArgumentType.getString(ctx, "name")));
+                    ESD.getCustom(ctx, CommandCriteria.DEFINITION).addCriterion(new NameCriterion(StringArgument.getString(ctx, "name")));
                     doSearch(ctx);
                     return 0;
                 }));
 
         var enchantmentArg = literal("enchantment").then(
-            argument("enchantment_id", ResourceArgument.resource(buildContext, Registries.ENCHANTMENT)).then(
-                argument("enchantment_level", IntegerArgumentType.integer(0))
+            argument("enchantment_id", ResourceArgument.resource(Registries.ENCHANTMENT)).then(
+                argument("enchantment_level", IntegerArgument.integer(0))
                     .redirect(root, ctx -> {
                         var enchantment = ResourceArgument.getResource(ctx, "enchantment_id", Registries.ENCHANTMENT);
-                        var level = IntegerArgumentType.getInteger(ctx, "enchantment_level");
+                        var level = IntegerArgument.getInteger(ctx, "enchantment_level");
                         ESD.getCustom(ctx, CommandCriteria.DEFINITION).addCriterion(new EnchantmentCriterion(enchantment, level));
                         return ctx.getSource();
                     }).executes(ctx -> {
                         var enchantment = ResourceArgument.getResource(ctx, "enchantment_id", Registries.ENCHANTMENT);
-                        var level = IntegerArgumentType.getInteger(ctx, "enchantment_level");
+                        var level = IntegerArgument.getInteger(ctx, "enchantment_level");
                         ESD.getCustom(ctx, CommandCriteria.DEFINITION).addCriterion(new EnchantmentCriterion(enchantment, level));
                         doSearch(ctx);
                         return 0;
@@ -117,7 +120,7 @@ public class WhereIsCommand {
             ));
 
         var fluidArg = literal("fluid").then(
-            argument("fluid_id", ResourceArgument.resource(buildContext, Registries.FLUID))
+            argument("fluid_id", ResourceArgument.resource(Registries.FLUID))
                 .redirect(root, ctx -> {
                     var fluid = ResourceArgument.getResource(ctx, "fluid_id", Registries.FLUID).value();
                     ESD.getCustom(ctx, CommandCriteria.DEFINITION).addCriterion(new FluidCriterion(fluid));
@@ -130,7 +133,7 @@ public class WhereIsCommand {
                 }));
 
         var potionArg = literal("potion").then(
-            argument("potion_id", ResourceArgument.resource(buildContext, Registries.POTION))
+            argument("potion_id", ResourceArgument.resource(Registries.POTION))
                 .redirect(root, ctx -> {
                     var potion = ResourceArgument.getResource(ctx, "potion_id", Registries.POTION).value();
                     ESD.getCustom(ctx, CommandCriteria.DEFINITION).addCriterion(new PotionEffectCriterion(potion));
@@ -151,7 +154,7 @@ public class WhereIsCommand {
                 .then(potionArg));
 
         for (int i = 1; i < config.commandAliases.size(); i++) {
-            dispatcher.register(literal(config.commandAliases.get(i)).redirect(root));
+            dispatcher.register(literal(config.commandAliases.get(i)).requires(root.getRequirement()).redirect(root));
         }
     }
 

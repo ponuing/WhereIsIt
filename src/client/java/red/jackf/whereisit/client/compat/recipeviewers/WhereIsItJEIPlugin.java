@@ -21,7 +21,7 @@ import red.jackf.whereisit.client.compat.CompatUtils;
 import red.jackf.whereisit.config.WhereIsItConfig;
 
 @JeiPlugin
-public final class WhereIsItJEIPlugin  implements IModPlugin {
+public final class WhereIsItJEIPlugin implements IModPlugin {
     private boolean hasErrored = false;
     private boolean setup = false;
     private IJeiRuntime runtime = null;
@@ -42,13 +42,13 @@ public final class WhereIsItJEIPlugin  implements IModPlugin {
                 if (hasErrored) return;
                 try {
                     if (runtime != null) {
-                        var ingredientsStack = parseIngredient(request, runtime.getIngredientListOverlay()::getIngredientUnderMouse, SearchRequestPopulator.Context.overlay());
+                        var ingredientsStack = parseIngredient(request, runtime.getGuiRuntime().getIngredientListOverlay()::getIngredientUnderMouse, SearchRequestPopulator.Context.overlay());
                         if (ingredientsStack) return;
 
-                        var bookmarkStack = parseIngredient(request, runtime.getBookmarkOverlay()::getIngredientUnderMouse, SearchRequestPopulator.Context.FAVOURITE);
+                        var bookmarkStack = parseIngredient(request, runtime.getGuiRuntime().getBookmarkOverlay()::getIngredientUnderMouse, SearchRequestPopulator.Context.FAVOURITE);
                         if (bookmarkStack) return;
 
-                        getRecipeStack(request, runtime.getRecipesGui());
+                        getRecipeStack(request, runtime.getGuiRuntime().getRecipesGui());
                     }
                 } catch (Exception ex) {
                     CompatUtils.LOGGER.error("Error in JEI handler, disabling", ex);
@@ -57,7 +57,7 @@ public final class WhereIsItJEIPlugin  implements IModPlugin {
             });
             ShouldIgnoreKey.EVENT.register(() -> {
                 if (runtime != null) {
-                    return runtime.getIngredientListOverlay().hasKeyboardFocus();
+                    return runtime.getGuiRuntime().getIngredientListOverlay().hasKeyboardFocus();
                 }
                 return false;
             });

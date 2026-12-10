@@ -4,7 +4,6 @@ import dev.isxander.yacl3.config.v2.api.ConfigClassHandler;
 import dev.isxander.yacl3.config.v2.api.SerialEntry;
 import dev.isxander.yacl3.config.v2.api.serializer.GsonConfigSerializerBuilder;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.util.Mth;
 import red.jackf.whereisit.WhereIsIt;
 
 import java.awt.*;
@@ -130,12 +129,12 @@ public class WhereIsItConfig {
         }
 
         public void validate() {
-            this.slotHighlightMouseFactor = Mth.clamp(this.slotHighlightMouseFactor, 0f, 4f);
-            this.slotHighlightXFactor = Mth.clamp(this.slotHighlightXFactor, 0f, 4f);
-            this.highlightTimeFactor = Mth.clamp(this.highlightTimeFactor, 0.1f, 4f);
-            this.highlightOpacity = Mth.clamp(this.highlightOpacity, 0, 255);
+            this.slotHighlightMouseFactor = Math.clamp(this.slotHighlightMouseFactor, 0f, 4f);
+            this.slotHighlightXFactor = Math.clamp(this.slotHighlightXFactor, 0f, 4f);
+            this.highlightTimeFactor = Math.clamp(this.highlightTimeFactor, 0.1f, 4f);
+            this.highlightOpacity = Math.clamp(this.highlightOpacity, 0, 255);
             this.solidColour = new Color(this.solidColour.getRGB() | 0xFF_000000);
-            this.containerNameLabelScale = Mth.clamp(this.containerNameLabelScale, 0.25f, 2f);
+            this.containerNameLabelScale = Math.clamp(this.containerNameLabelScale, 0.25f, 2f);
             if (this.blockedContainerLabelNames == null) {
                 this.blockedContainerLabelNames = new ArrayList<>();
             } else {
@@ -180,8 +179,8 @@ public class WhereIsItConfig {
         }
 
         public void validate() {
-            this.searchRangeBlocks = Mth.clamp(this.searchRangeBlocks, 4, 24);
-            this.fadeoutTimeTicks = Mth.clamp(this.fadeoutTimeTicks, 5 * TICKS_PER_SECOND, 30 * TICKS_PER_SECOND);
+            this.searchRangeBlocks = Math.clamp(this.searchRangeBlocks, 4, 24);
+            this.fadeoutTimeTicks = Math.clamp(this.fadeoutTimeTicks, 5 * TICKS_PER_SECOND, 30 * TICKS_PER_SECOND);
         }
     }
 

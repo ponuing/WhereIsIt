@@ -11,7 +11,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.font.TextRenderable;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.renderer.StagedVertexBuffer;
 import net.minecraft.client.renderer.rendertype.PreparedRenderType;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -31,7 +31,6 @@ import red.jackf.whereisit.config.WhereIsItConfig;
 
 import java.util.*;
 
-import static red.jackf.whereisit.client.render.WhereIsItPipelines.*;
 
 @SuppressWarnings("resource")
 public class Rendering {
@@ -126,34 +125,26 @@ public class Rendering {
         pose.mulPose(new Matrix4f().rotation(rotation));
     }
     // ----------------------------
-    // SLOT HIGHLIGHTING (in AbstractContainerScreenMixin Mixin)
+    // SLOT HIGHLIGHTING (SlotWidgetMixin)
     // ----------------------------
-    public static void renderSlotHighlight(AbstractContainerScreen<?> screen, GuiGraphicsExtractor graphics, float tickDelta, boolean applyTransparency, int mouseX, int mouseY) {
+    public static void renderSlotHighlight(SlotWidget widget, GuiGraphicsExtractor graphics, boolean aboveItem) {
         if (!shouldBeRendering() || lastRequest == null) return;
 
-        float time = getBaseProgress(ticksSinceSearch, tickDelta);
+        Slot slot = widget.slot();
+        if (!slot.isActive() || !slot.hasItem() || !SearchRequest.check(slot.getItem(), lastRequest)) return;
 
-        for (Slot slot : screen.getMenu().slots) {
-            if (!slot.isActive() || !slot.hasItem()) continue;
-            if (!SearchRequest.check(slot.getItem(), lastRequest)) continue;
-
-            int x = slot.x;
-            int y = slot.y;
-
-            float progress = time;
-            progress += (slot.x / 256f) * WhereIsItConfig.INSTANCE.instance().getClient().slotHighlightXFactor;
-            progress -= ((mouseX + mouseY) / 1280f) * WhereIsItConfig.INSTANCE.instance().getClient().slotHighlightMouseFactor;
-            int colour = CurrentGradientHolder.getColour(progress);
-            if (applyTransparency) {
-                // Applying transparency to render items
-                int alpha = WhereIsItConfig.INSTANCE.instance().getClient().highlightOpacity & 0xFF;
-                int transparentColour = (colour & 0x00FFFFFF) | (alpha << 24);
-                graphics.fill(x, y, x + 16, y + 16, transparentColour);
-            } else {
-                // Full opacity for rendering under items
-                graphics.fill(x, y, x + 16, y + 16, colour);
-            }
+        var config = WhereIsItConfig.INSTANCE.instance().getClient();
+        float progress = getBaseProgress(ticksSinceSearch, graphics.deltaTracker().getGameTimeDeltaPartialTick(false));
+        progress += (slot.x / 256f) * config.slotHighlightXFactor;
+        progress -= ((graphics.mouseX() + graphics.mouseY()) / 1280f) * config.slotHighlightMouseFactor;
+        int colour = CurrentGradientHolder.getColour(progress);
+        if (aboveItem) {
+            colour = (colour & 0x00FFFFFF) | ((config.highlightOpacity & 0xFF) << 24);
         }
+        // Vanilla insets the item by one pixel inside the slot widget.
+        int x = widget.getX() + 1;
+        int y = widget.getY() + 1;
+        graphics.fill(x, y, x + 16, y + 16, colour);
     }
 
     // ----------------------------
@@ -285,7 +276,7 @@ public class Rendering {
         mulPose(pose, Axis.XP.rotationDegrees(camera.xRot()));
         mulPose(pose, Axis.YP.rotationDegrees(camera.yRot() - 180f));
 
-        VertexConsumer consumer = drawCollector.getBuffer(DEBUG_QUADS_NO_DEPTH);
+        VertexConsumer consumer = drawCollector.getBuffer(WhereIsItPipelines.debugQuadsNoDepth());
 
         float progress = getRenderingProgress(tickDelta);
         int rgbColor = CurrentGradientHolder.getColour(getBaseProgress(ticksSinceSearch, tickDelta));
@@ -325,7 +316,7 @@ public class Rendering {
         mulPose(pose, Axis.XP.rotationDegrees(camera.xRot()));
         mulPose(pose, Axis.YP.rotationDegrees(camera.yRot() - 180f));
 
-        VertexConsumer consumer = drawCollector.getBuffer(DEBUG_QUADS_NO_DEPTH);
+        VertexConsumer consumer = drawCollector.getBuffer(WhereIsItPipelines.debugQuadsNoDepth());
 
         // Get progress for RGB animation
         float progress = getRenderingProgress(tickDelta);

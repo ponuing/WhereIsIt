@@ -182,16 +182,14 @@ public class WhereIsItClient implements ClientModInitializer {
 
     @NotNull
     private static SearchRequest createRequest(Minecraft client, Screen screen1) {
-        int mouseX = (int) (client.mouseHandler.xpos() * (double) client.getWindow()
-                .getGuiScaledWidth() / (double) client.getWindow().getScreenWidth());
-        int mouseY = (int) (client.mouseHandler.ypos() * (double) client.getWindow()
-                .getGuiScaledHeight() / (double) client.getWindow().getScreenHeight());
+        int mouseX = (int) client.mouseHandler.getScaledXPos(client.getWindow());
+        int mouseY = (int) client.mouseHandler.getScaledYPos(client.getWindow());
         var request = new SearchRequest();
         SearchRequestPopulator.EVENT.invoker().grabStack(request, screen1, mouseX, mouseY);
         return request;
     }
 
     private static void playRequestSound() {
-        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_CHIME.value(), 2f, 0.5f));
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_CHIME, 2f, 0.5f));
     }
 }

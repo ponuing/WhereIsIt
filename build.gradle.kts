@@ -9,7 +9,7 @@ import red.jackf.UpdateDependenciesTask
 
 plugins {
     id("maven-publish")
-    id("net.fabricmc.fabric-loom") version "1.16-SNAPSHOT"
+    id("net.fabricmc.fabric-loom") version "1.19-SNAPSHOT"
     id("com.github.breadmoirai.github-release") version "2.4.1"
     id("org.ajoberstar.grgit") version "5.2.1"
     id("me.modmuss50.mod-publish-plugin") version "0.8.3"
@@ -37,6 +37,7 @@ if (System.getenv().containsKey("NEW_TAG")) {
 }
 
 repositories {
+
     // Parchment Mappings
     maven {
         name = "ParchmentMC"
@@ -115,17 +116,16 @@ repositories {
         }
     }
 
-    // JackFredLib
-    maven {
-        name = "JackFredLib-GitHub"
-        url = uri("https://maven.pkg.github.com/ponuing/JackFredLib")
-        credentials {
-            username = System.getenv("GITHUB_ACTOR")
-            password = System.getenv("GITHUB_TOKEN")
+    exclusiveContent {
+        forRepository {
+            ivy {
+                name = "JackFredLibReleases"
+                url = uri("https://github.com/ponuing/JackFredLib/releases/download")
+                patternLayout { artifact("v${providers.gradleProperty("jackfredlib_version").get()}/[artifact]-[revision](-[classifier]).[ext]") }
+                metadataSources { artifact() }
+            }
         }
-        content {
-            includeGroupAndSubgroups("red.jackf")
-        }
+        filter { includeGroup("red.jackf.jackfredlib") }
     }
 }
 
@@ -151,8 +151,8 @@ loom {
 
     log4jConfigs.from(file("log4j2.xml"))
 
-    runs.forEach {
-        it.programArgs.addAll("--username JackFred".split(" "))
+    runs.named("client") {
+        programArgs("--username", "JackFred")
     }
 
     accessWidenerPath.set(file("src/main/resources/whereisit.accesswidener"))
@@ -164,7 +164,12 @@ dependencies {
     implementation("net.fabricmc:fabric-loader:${properties["loader_version"]}")
 
     // JackFredLib is a jar-in-jar; compile classpath needs the published modules.
-    compileOnly("red.jackf.jackfredlib:jackfredlib:${properties["jackfredlib_version"]}")
+    api("red.jackf.jackfredlib:jackfredlib-base:1.4.1+${properties["minecraft_version"]}")
+    api("red.jackf.jackfredlib:jackfredlib-colour:1.1.1+${properties["minecraft_version"]}")
+    api("red.jackf.jackfredlib:jackfredlib-extracommandsourcedata:1.1.1+${properties["minecraft_version"]}")
+    api("red.jackf.jackfredlib:jackfredlib-gps:1.0.7+${properties["minecraft_version"]}")
+    api("red.jackf.jackfredlib:jackfredlib-lying:0.5.9+${properties["minecraft_version"]}")
+    api("red.jackf.jackfredlib:jackfredlib-toasts:1.1.1+${properties["minecraft_version"]}")
     include(api("red.jackf.jackfredlib:jackfredlib:${properties["jackfredlib_version"]}")!!)
 
     implementation("net.fabricmc.fabric-api:fabric-api:${properties["fabric-api_version"]}")
@@ -182,7 +187,8 @@ dependencies {
     // https://github.com/mezz/JustEnoughItems/issues/2891
     compileOnly("mezz.jei:jei-${properties["minecraft_version"]}-common-api:${properties["jei_version"]}")
     compileOnly("mezz.jei:jei-${properties["minecraft_version"]}-fabric-api:${properties["jei_version"]}")
-    compileOnly("maven.modrinth:jei:${properties["jei_modrinth_id"]}")
+    localRuntime("maven.modrinth:jei:${properties["jei_modrinth_id"]}")
+    localRuntime("maven.modrinth:mezzconfig:2jLYB6UC") // 0.7.3 for Fabric 26.4
     //compileOnly("dev.architectury:architectury-fabric:21.0.2")
 
     // REI has no 26.3 build yet - disabled for this port
@@ -194,7 +200,6 @@ dependencies {
     // compileOnly("dev.emi:emi-fabric:${properties["emi_version"]}")
 
     // Recipe Viewer Runtimes
-    localRuntime("mezz.jei:jei-${properties["minecraft_version"]}-fabric:${properties["jei_version"]}")
     //localRuntime("me.shedaniel:RoughlyEnoughItems-fabric:${properties["rei_version"]}") {
     //    exclude(group = "net.fabricmc.fabric-api", module = "fabric-api")
     //}

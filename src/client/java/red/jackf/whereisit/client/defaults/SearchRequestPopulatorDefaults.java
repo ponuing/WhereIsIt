@@ -27,8 +27,9 @@ public class SearchRequestPopulatorDefaults {
         // normal item
         if (screen instanceof AbstractContainerScreen<?> containerScreen) {
             // inventory slots
-            if (containerScreen.hoveredSlot != null) {
-                var stack = containerScreen.hoveredSlot.getItem();
+            var hoveredSlot = containerScreen.getHoveredSlot();
+            if (hoveredSlot != null) {
+                var stack = hoveredSlot.slot().getItem();
                 if (!stack.isEmpty()) {
                     SearchRequestPopulator.addItemStack(request, stack, SearchRequestPopulator.Context.inventory());
                 }
@@ -37,8 +38,8 @@ public class SearchRequestPopulatorDefaults {
             // grab from recipe book highlights
             if (WhereIsItConfig.INSTANCE.instance().getClient().compatibility.recipeBookSupport && containerScreen instanceof AbstractRecipeBookScreen<?> recipeBookScreen) {
                 RecipeBookComponent<?> book = recipeBookScreen.recipeBookComponent;
-                if (!book.ghostSlots.ingredients.isEmpty() && book.ghostSlots.ingredients.containsKey(recipeBookScreen.hoveredSlot)) {
-                    GhostSlots.GhostSlot hovered = book.ghostSlots.ingredients.get(recipeBookScreen.hoveredSlot);
+                if (hoveredSlot != null && book.ghostSlots.ingredients.containsKey(hoveredSlot.slot())) {
+                    GhostSlots.GhostSlot hovered = book.ghostSlots.ingredients.get(hoveredSlot.slot());
 
                     List<Criterion> criteria = new ArrayList<>();
                     for (ItemStack stack : hovered.items()) {

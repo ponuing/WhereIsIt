@@ -4,8 +4,7 @@
   "compatibilityLevel": "JAVA_17",
   "client": [
     "LevelRendererMixin",
-    "AbstractContainerScreenMixinBack",
-    "AbstractContainerScreenMixinFront",
+    "SlotWidgetMixin",
     "WhereIsItRenderPipelinesMixin"
   ],
   "injectors": {

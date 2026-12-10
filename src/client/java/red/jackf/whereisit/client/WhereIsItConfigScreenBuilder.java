@@ -8,7 +8,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import red.jackf.jackfredlib.api.colour.Colour;
 import red.jackf.jackfredlib.api.colour.Colours;
@@ -498,7 +498,7 @@ public class WhereIsItConfigScreenBuilder {
 
                 graphics.pose().pushMatrix();
                 graphics.pose().translate((float)x, (float)y);
-                graphics.blitSprite(RenderPipelines.GUI, COLOUR_PREVIEW_BORDER, 0, 0, renderWidth, renderHeight);
+                graphics.blitSprite(GuiPipeline.TEXTURED, COLOUR_PREVIEW_BORDER, 0, 0, renderWidth, renderHeight);
                 Gradient previewScheme;
                 Colour solid = Colour.fromInt(solidColour.getRGB());
                 if (scheme == ColourScheme.SOLID) {
