@@ -116,16 +116,17 @@ repositories {
         }
     }
 
-    exclusiveContent {
-        forRepository {
-            ivy {
-                name = "JackFredLibReleases"
-                url = uri("https://github.com/ponuing/JackFredLib/releases/download")
-                patternLayout { artifact("v${providers.gradleProperty("jackfredlib_version").get()}/[artifact]-[revision](-[classifier]).[ext]") }
-                metadataSources { artifact() }
-            }
+    // JackFredLib
+    maven {
+        name = "JackFredLib-GitHub"
+        url = uri("https://maven.pkg.github.com/ponuing/JackFredLib")
+        credentials {
+            username = System.getenv("GITHUB_ACTOR")
+            password = System.getenv("GITHUB_TOKEN")
         }
-        filter { includeGroup("red.jackf.jackfredlib") }
+        content {
+            includeGroupAndSubgroups("red.jackf")
+        }
     }
 }
 
@@ -164,12 +165,7 @@ dependencies {
     implementation("net.fabricmc:fabric-loader:${properties["loader_version"]}")
 
     // JackFredLib is a jar-in-jar; compile classpath needs the published modules.
-    api("red.jackf.jackfredlib:jackfredlib-base:1.4.1+${properties["minecraft_version"]}")
-    api("red.jackf.jackfredlib:jackfredlib-colour:1.1.1+${properties["minecraft_version"]}")
-    api("red.jackf.jackfredlib:jackfredlib-extracommandsourcedata:1.1.1+${properties["minecraft_version"]}")
-    api("red.jackf.jackfredlib:jackfredlib-gps:1.0.7+${properties["minecraft_version"]}")
-    api("red.jackf.jackfredlib:jackfredlib-lying:0.5.9+${properties["minecraft_version"]}")
-    api("red.jackf.jackfredlib:jackfredlib-toasts:1.1.1+${properties["minecraft_version"]}")
+    compileOnly("red.jackf.jackfredlib:jackfredlib:${properties["jackfredlib_version"]}")
     include(api("red.jackf.jackfredlib:jackfredlib:${properties["jackfredlib_version"]}")!!)
 
     implementation("net.fabricmc.fabric-api:fabric-api:${properties["fabric-api_version"]}")
