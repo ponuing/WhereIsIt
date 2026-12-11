@@ -64,20 +64,7 @@ public class WhereIsItClient implements ClientModInitializer {
         CurrentGradientHolder.refreshColourScheme();
 
         ScreenEvents.BEFORE_INIT.register((client, _screen, scaledWidth, scaledHeight) -> {
-			if (inGame) {
-                if (WhereIsItConfig.INSTANCE.instance().getClient().showSlotHighlights) {
-                    ScreenKeyboardEvents.afterKeyPress(_screen).register((screen, event) -> {
-                        if (SEARCH.matches(event) && !ShouldIgnoreKey.EVENT.invoker().shouldIgnoreKey()) {
-                            SearchRequest request = createRequest(client, screen);
-                            if (request.hasCriteria()) {
-                                SearchInvoker.doSearch(request);
-                            } else {
-                                Rendering.resetSearchTime();
-                            }
-                        }
-                    });
-                }
-
+            if (inGame) {
                 // listen for keypress in-GUI
                 ScreenKeyboardEvents.afterKeyPress(_screen).register((screen, event) -> {
                     if (SEARCH.matches(event) && !ShouldIgnoreKey.EVENT.invoker().shouldIgnoreKey()) {
