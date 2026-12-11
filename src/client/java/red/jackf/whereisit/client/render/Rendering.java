@@ -128,12 +128,12 @@ public class Rendering {
     // SLOT HIGHLIGHTING (SlotWidgetMixin)
     // ----------------------------
     public static void renderSlotHighlight(SlotWidget widget, GuiGraphicsExtractor graphics, boolean aboveItem) {
-        if (!shouldBeRendering() || lastRequest == null) return;
+        var config = WhereIsItConfig.INSTANCE.instance().getClient();
+        if (!config.showSlotHighlights || !shouldBeRendering() || lastRequest == null) return;
 
         Slot slot = widget.slot();
         if (!slot.isActive() || !slot.hasItem() || !SearchRequest.check(slot.getItem(), lastRequest)) return;
 
-        var config = WhereIsItConfig.INSTANCE.instance().getClient();
         float progress = getBaseProgress(ticksSinceSearch, graphics.deltaTracker().getGameTimeDeltaPartialTick(false));
         progress += (slot.x / 256f) * config.slotHighlightXFactor;
         progress -= ((graphics.mouseX() + graphics.mouseY()) / 1280f) * config.slotHighlightMouseFactor;
